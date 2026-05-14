@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
@@ -16,7 +15,6 @@ interface ProductCardProps {
 }
 
 export function ProductCard({ product, index = 0 }: ProductCardProps) {
-  const [isHovered, setIsHovered] = useState(false);
   const { addToCart, addToWishlist, removeFromWishlist, isInWishlist } = useStore();
 
   const inWishlist = isInWishlist(product.id);
@@ -47,11 +45,7 @@ export function ProductCard({ product, index = 0 }: ProductCardProps) {
       transition={{ duration: 0.4, delay: index * 0.1 }}
     >
       <Link href={`/products/${product.id}`}>
-        <div
-          className="group relative bg-card rounded-2xl overflow-hidden border border-border hover:border-primary/50 transition-all duration-300 hover:shadow-xl"
-          onMouseEnter={() => setIsHovered(true)}
-          onMouseLeave={() => setIsHovered(false)}
-        >
+        <div className="group relative bg-card rounded-2xl overflow-hidden border border-border hover:border-primary/50 transition-all duration-300 hover:shadow-xl">
           {/* Image Container */}
           <div className="relative aspect-square overflow-hidden bg-muted">
             <Image
@@ -76,11 +70,14 @@ export function ProductCard({ product, index = 0 }: ProductCardProps) {
               )}
             </div>
 
-            {/* Quick Actions */}
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: isHovered ? 1 : 0, y: isHovered ? 0 : 10 }}
-              className="absolute top-3 right-3 flex flex-col gap-2"
+            {/* Quick Actions — visible on small screens; hover reveal on md+ */}
+            <div
+              className={cn(
+                "absolute top-3 right-3 flex flex-col gap-2 transition-all duration-300",
+                "opacity-100 translate-y-0",
+                "md:opacity-0 md:translate-y-2 md:pointer-events-none",
+                "md:group-hover:opacity-100 md:group-hover:translate-y-0 md:group-hover:pointer-events-auto"
+              )}
             >
               <Button
                 size="icon"
@@ -102,13 +99,16 @@ export function ProductCard({ product, index = 0 }: ProductCardProps) {
                   <Eye className="w-4 h-4" />
                 </Button>
               </Link>
-            </motion.div>
+            </div>
 
-            {/* Add to Cart Button */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: isHovered ? 1 : 0, y: isHovered ? 0 : 20 }}
-              className="absolute bottom-3 left-3 right-3"
+            {/* Add to Cart — visible on small screens; hover reveal on md+ */}
+            <div
+              className={cn(
+                "absolute bottom-3 left-3 right-3 transition-all duration-300",
+                "opacity-100 translate-y-0",
+                "md:opacity-0 md:translate-y-2 md:pointer-events-none",
+                "md:group-hover:opacity-100 md:group-hover:translate-y-0 md:group-hover:pointer-events-auto"
+              )}
             >
               <Button
                 className="w-full gap-2 shadow-lg"
@@ -118,7 +118,7 @@ export function ProductCard({ product, index = 0 }: ProductCardProps) {
                 <ShoppingCart className="w-4 h-4" />
                 Add to Cart
               </Button>
-            </motion.div>
+            </div>
           </div>
 
           {/* Content */}

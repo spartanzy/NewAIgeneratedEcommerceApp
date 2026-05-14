@@ -466,7 +466,7 @@ export default function CheckoutPage() {
                         <div className="space-y-3">
                           {cart.map((item) => (
                             <div
-                              key={item.product.id}
+                              key={`${item.product.id}-${item.selectedColor ?? ""}-${item.selectedStorage ?? ""}`}
                               className="flex items-center gap-4"
                             >
                               <div className="relative w-16 h-16 rounded-lg overflow-hidden bg-muted shrink-0">
@@ -542,7 +542,7 @@ export default function CheckoutPage() {
                 <div className="space-y-3 mb-6 max-h-60 overflow-y-auto">
                   {cart.map((item) => (
                     <div
-                      key={item.product.id}
+                      key={`${item.product.id}-${item.selectedColor ?? ""}-${item.selectedStorage ?? ""}`}
                       className="flex items-center gap-3"
                     >
                       <div className="relative w-12 h-12 rounded-lg overflow-hidden bg-muted shrink-0">

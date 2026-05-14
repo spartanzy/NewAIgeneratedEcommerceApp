@@ -119,7 +119,13 @@ export default function CartPage() {
                           variant="ghost"
                           size="icon"
                           className="shrink-0 text-muted-foreground hover:text-destructive"
-                          onClick={() => removeFromCart(item.product.id)}
+                          onClick={() =>
+                            removeFromCart(
+                              item.product.id,
+                              item.selectedColor,
+                              item.selectedStorage
+                            )
+                          }
                         >
                           <Trash2 className="w-4 h-4" />
                         </Button>
@@ -135,7 +141,9 @@ export default function CartPage() {
                             onClick={() =>
                               updateQuantity(
                                 item.product.id,
-                                Math.max(1, item.quantity - 1)
+                                Math.max(1, item.quantity - 1),
+                                item.selectedColor,
+                                item.selectedStorage
                               )
                             }
                             disabled={item.quantity <= 1}
@@ -150,7 +158,12 @@ export default function CartPage() {
                             size="icon"
                             className="h-8 w-8 rounded-l-none"
                             onClick={() =>
-                              updateQuantity(item.product.id, item.quantity + 1)
+                              updateQuantity(
+                                item.product.id,
+                                item.quantity + 1,
+                                item.selectedColor,
+                                item.selectedStorage
+                              )
                             }
                           >
                             <Plus className="w-3 h-3" />

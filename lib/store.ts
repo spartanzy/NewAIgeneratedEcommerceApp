@@ -1,15 +1,33 @@
 "use client";
 
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
+import { createJSONStorage, persist } from "zustand/middleware";
 import type { CartItem, Product, User } from "./types";
+
+function cartLineMatches(
+  item: CartItem,
+  productId: string,
+  selectedColor?: string,
+  selectedStorage?: string
+) {
+  return (
+    item.product.id === productId &&
+    item.selectedColor === selectedColor &&
+    item.selectedStorage === selectedStorage
+  );
+}
 
 interface StoreState {
   // Cart
   cart: CartItem[];
   addToCart: (product: Product, quantity?: number, selectedColor?: string, selectedStorage?: string) => void;
-  removeFromCart: (productId: string) => void;
-  updateQuantity: (productId: string, quantity: number) => void;
+  removeFromCart: (productId: string, selectedColor?: string, selectedStorage?: string) => void;
+  updateQuantity: (
+    productId: string,
+    quantity: number,
+    selectedColor?: string,
+    selectedStorage?: string
+  ) => void;
   clearCart: () => void;
   getCartTotal: () => number;
   getCartCount: () => number;
@@ -64,15 +82,19 @@ export const useStore = create<StoreState>()(
           };
         });
       },
-      removeFromCart: (productId) => {
+      removeFromCart: (productId, selectedColor, selectedStorage) => {
         set((state) => ({
-          cart: state.cart.filter((item) => item.product.id !== productId),
+          cart: state.cart.filter(
+            (item) => !cartLineMatches(item, productId, selectedColor, selectedStorage)
+          ),
         }));
       },
-      updateQuantity: (productId, quantity) => {
+      updateQuantity: (productId, quantity, selectedColor, selectedStorage) => {
         set((state) => ({
           cart: state.cart.map((item) =>
-            item.product.id === productId ? { ...item, quantity } : item
+            cartLineMatches(item, productId, selectedColor, selectedStorage)
+              ? { ...item, quantity }
+              : item
           ),
         }));
       },
@@ -127,6 +149,7 @@ export const useStore = create<StoreState>()(
     }),
     {
       name: "techstore-storage",
+      storage: createJSONStorage(() => localStorage),
       partialize: (state) => ({
         cart: state.cart,
         theme: state.theme,
