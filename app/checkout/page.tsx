@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useCallback } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -13,6 +13,7 @@ import {
   Truck,
   Package,
 } from "lucide-react";
+import { CheckoutEmailVerification } from "@/components/checkout/checkout-email-verification";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
 import { Button } from "@/components/ui/button";
@@ -26,6 +27,7 @@ export default function CheckoutPage() {
   const router = useRouter();
   const { cart, getCartTotal, clearCart, isAuthenticated } = useStore();
 
+  const [emailVerified, setEmailVerified] = useState(false);
   const [currentStep, setCurrentStep] = useState<Step>("shipping");
   const [isProcessing, setIsProcessing] = useState(false);
 
@@ -48,6 +50,11 @@ export default function CheckoutPage() {
     cvv: "",
   });
 
+  const onEmailVerified = useCallback((verifiedEmail: string) => {
+    setEmailVerified(true);
+    setShippingInfo((prev) => ({ ...prev, email: verifiedEmail }));
+  }, []);
+
   const subtotal = useMemo(() => getCartTotal(), [cart, getCartTotal]);
   const shipping = subtotal > 99 ? 0 : 9.99;
   const tax = subtotal * 0.08;
@@ -63,6 +70,10 @@ export default function CheckoutPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    if (!emailVerified) {
+      return;
+    }
 
     if (currentStep === "shipping") {
       setCurrentStep("payment");
@@ -116,6 +127,7 @@ export default function CheckoutPage() {
           </Link>
 
           {/* Step Indicator */}
+          {emailVerified && (
           <div className="mb-8">
             <div className="flex items-center justify-center">
               {steps.map((step, index) => (
@@ -158,10 +170,14 @@ export default function CheckoutPage() {
               ))}
             </div>
           </div>
+          )}
 
           <div className="grid lg:grid-cols-3 gap-8">
             {/* Form Section */}
             <div className="lg:col-span-2">
+              {!emailVerified ? (
+                <CheckoutEmailVerification onVerified={onEmailVerified} />
+              ) : (
               <motion.form
                 key={currentStep}
                 initial={{ opacity: 0, x: 20 }}
@@ -230,6 +246,8 @@ export default function CheckoutPage() {
                         <Input
                           type="email"
                           required
+                          readOnly
+                          title="Verified at checkout — use Change email in verification to update"
                           value={shippingInfo.email}
                           onChange={(e) =>
                             setShippingInfo({
@@ -531,6 +549,7 @@ export default function CheckoutPage() {
                   </Button>
                 </div>
               </motion.form>
+              )}
             </div>
 
             {/* Order Summary */}
